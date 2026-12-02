@@ -2,6 +2,39 @@
 
 Dentre os métodos existentes para a representação de geometrias complexas em escoamentos, um dos mais utilizados em malhas estruturadas cartesianas é a chamada fronteira imersa ou \textit{immersed boundary}. Essa família de métodos, que se popularizou com o trabalho seminal de \citet{Peskin1972}, consegue de forma versátil viabilizar diversos tipos de escoamento sem a complexidade da malha estruturada ou ajustada ao corpo. uma abordagem detalhada desses métodos pode ser encontrada em \citet{Peskin2002} e mais recentemente em \citep{Verzicco2023}.
 
-A família de métodos de fronteira imersa se baseiam na representação da geometria por uma malha lagrangiana, auxiliar, que sobrepõe a malha euleriana, na qual as equações de balanço são resolvidas. O que os diferencia é a forma na qual a condição de contorno presente na fronteira da geometria complexa com o fluido é transmitido às células eulerianas. No presente trabalho o método de múltipla forçagem direta - em inglês multiple direct forcing (MDF) - é utilizado, tal método aplica uma forçagem às células próximas à fronteira imersa utilizando um estêncil pré-definido para que o campo euleriano sinta a condição de contorno do mesmo.
+A família de métodos de fronteira imersa se baseiam na representação da geometria por uma malha lagrangiana, auxiliar, que sobrepõe a malha euleriana, na qual as equações de balanço são resolvidas. O que os diferencia é a forma na qual a condição de contorno presente na fronteira da geometria complexa com o fluido é transmitido às células eulerianas. No presente trabalho o método de múltipla forçagem direta - em inglês multi-direct forcing (MDF) - é utilizado, tal método aplica uma forçagem às células próximas à fronteira imersa utilizando um estêncil pré-definido para que o campo euleriano sinta a condição de contorno do mesmo.
 
-O MDF foi primeiro apresentado no artigo de \citet{Wang2008}. Tal artigo apresentou uma evolução na caracterização da força que é imposta em relação aos anteriores. De forma geral uma força $f_{ib}$ é imposta às células pertencentes aos 
+Nos métodos de forçagem direta, a influência da fronteira entra nas equações de contorno como um termo fonte $f_{ib}$. A força calculada é extraída diretamente da própria equação discretizada, de forma que o termo fonte faz com que a velocidade final depois da forçagem seja a velocidade desejada em relação a fronteira. Escrevendo o avanço temporal de forma genérica como $(\vec{u}^{\,n+1} - \vec{u}^{\,n})/\Delta t = \vec{R} + \vec{f}_{ib}$, em que $\vec{R}$ reúne os termos advectivo, difusivo, de pressão e de campo, e impondo $\vec{u}^{\,n+1} = \vec{U}_{\Gamma}$ sobre a fronteira, obtém-se a Eq. \ref{eq:forcagem-direta}:
+
+\begin{equation}
+    \vec{f}_{ib} = \frac{\vec{U}_{\Gamma} - \vec{u}^{*}}{\Delta t},
+    \label{eq:forcagem-direta}
+\end{equation}
+
+na qual $\vec{U}_{\Gamma}$ é a velocidade imposta na fronteira e $\vec{u}^{*} = \vec{u}^{\,n} + \Delta t \, \vec{R}$ é a velocidade estimada, aquela que o fluido teria na ausência da forçagem. A força é escrita por unidade de massa, de forma coerente com a Eq. \ref{eq:navier-stokes-incompressivel-completa}. O fator $1/\Delta t$ corresponde ao avanço de primeira ordem usado nesta ilustração, sendo substituído, em outros esquemas, pelo coeficiente da derivada temporal discreta.
+
+A Eq. \ref{eq:forcagem-direta} é aplicada diretamente nas células eulerianas vizinhas à fronteira, com interpolações que dependem da posição da superfície em relação à malha. \citet{Uhlmann2005} combina as duas vertentes: a força continua sendo calculada pela Eq. \ref{eq:forcagem-direta}, porém sobre os pontos lagrangianos, e a comunicação entre as duas malhas é feita pelas funções delta regularizadas de \citet{Peskin2002}, o que resulta em um campo de força suave e independente da posição relativa entre a fronteira e a malha.
+
+O procedimento possui três etapas. Sendo $\vec{X}_k$, com $k = 1, \dots, N_L$, os pontos lagrangianos que discretizam a fronteira, primeiro a velocidade estimada é interpolada da malha euleriana para cada um deles, Eq. \ref{eq:ib-interpolacao}:
+
+\begin{equation}
+    \vec{U}^{*}(\vec{X}_k) = \sum_{\vec{x}} \vec{u}^{*}(\vec{x}) \, D(\vec{x} - \vec{X}_k) \, \Delta x^{3}.
+    \label{eq:ib-interpolacao}
+\end{equation}
+
+\begin{equation}
+    \vec{f}_{ib}(\vec{x}) = \sum_{k=1}^{N_L} \vec{F}(\vec{X}_k) \, D(\vec{x} - \vec{X}_k) \, \Delta V_k.
+    \label{eq:ib-distribuicao}
+\end{equation}
+
+Nessas equações $\Delta x$ é o espaçamento da malha euleriana, $\Delta V_k$ o volume associado ao ponto lagrangiano $k$ e $D$ a função distribuição, uma aproximação regularizada do delta de Dirac formada pelo produto de funções unidimensionais de suporte compacto, não nula apenas em poucas células ao redor de cada ponto lagrangiano. É esse suporte que define o estêncil mencionado anteriormente. As propriedades exigidas dessas funções e as opções mais utilizadas são discutidas por \citet{Peskin2002} e \citet{Roma1999}.
+
+Em seguida a Eq. \ref{eq:forcagem-direta} é avaliada em cada ponto lagrangiano, com $\vec{U}^{*}(\vec{X}_k)$ no lugar de $\vec{u}^{*}$, o que fornece a força lagrangiana $\vec{F}(\vec{X}_k)$. Por fim, essa força é distribuída de volta para as células eulerianas, Eq. \ref{eq:ib-distribuicao}:
+
+Como a interpolação e a distribuição não são operações inversas uma da outra, e os estênceis de pontos lagrangianos vizinhos se sobrepõem, a velocidade obtida ao se interpolar novamente o campo já forçado não coincide com $\vec{U}_{\Gamma}$: uma única aplicação do procedimento satisfaz a condição de contorno apenas de forma aproximada. A múltipla forçagem direta, proposta por \citet{Luo2007} e detalhada por \citet{Wang2008}, corrige essa deficiência ao repetir as três etapas dentro do mesmo passo de tempo. A cada iteração $m$ o campo euleriano é atualizado com a força recém-calculada, Eq. \ref{eq:mdf-iteracao}:
+
+\begin{equation}
+    \vec{u}^{(m)} = \vec{u}^{(m-1)} + \Delta t \, \vec{f}^{(m)},
+    \qquad \vec{u}^{(0)} = \vec{u}^{*},
+    \label{eq:mdf-iteracao}
+\end{equation}
