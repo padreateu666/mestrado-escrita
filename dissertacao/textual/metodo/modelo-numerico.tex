@@ -2,7 +2,7 @@
 \label{sec:modelo-numerico}
 O método proposto não introduz uma discretização nova às equações apresentadas na Seção \ref{sec:modelagem-matematica}. Ambos os domínios são resolvidos pelo núcleo implementado no MFSim. Assim sendo, a modelagem numérica é dividida em duas partes, tratando as particularidades de cada domínio, como acoplamento, interpolações e condições de contorno. O acoplamento pressão-velocidade também será detalhado, uma vez que sua ausência é objeto principal da formulação do filme. Esta seção descreve, primeiramente, os códigos comuns aos dois domínios, que são herdados do código, e posteriormente a descrição de cada um deles de forma separada.
 
-\subsection{Visão Geral}
+\subsection{Metodologias Utilizadas no Solver Original}
 \label{sec:visao-geral-2}
 O código adotado utiliza o Método de Volumes Finitos (\textit{FVM}) para a discretização de todas as equações de balanço \cite{versteeg2007}. As equações são integradas sobre cada volume de controle e os termos de divergência são convertidos em somatórios de fluxos através das faces, o que garante conservação discreta das grandezas transportadas no interior de cada nível de malha. A malha é cartesiana estruturada, com espaçamento uniforme dentro de um mesmo nível e razão de refino igual a dois entre níveis consecutivos.
 

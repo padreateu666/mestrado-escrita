@@ -2,9 +2,9 @@
 
 \section{Escoamento de Poiseuille entre placas planas}
 
-\subsection{Estudo de convergência de malha}
+\subsection{convergência de Malha para o Solver padrão}
 
-O primeiro resultado obtido a partir do escoamento de Poiseuille entre placas planas foi o número necessário de células computacionais para que se obtenha independência de malha e, principalmente, quantas células ao longo do filme são necessárias para descreve-lo de maneira satisfatória.
+Tomando as malhas de 64, 128, 256 e 512 como 1, 2, 3 e 4 os resultados obtidos em cada uma das quatro simulações foi comparado com a anterior, ou seja a de malha imediatamente mais grosseira, e com a solução analítica, tomando-se o erro relativo entre elas, mostrado na Figura \ref{fig:erro_relativo}. 
 
-O estudo foi realizado utilizando o método VOF tradicional com apenas 1 nível de refinamento (mais níveis virtuais gerados automaticamente pelo algoritmo responsável pelo \textit{multigrid}). A sequência de malhas é mostrada na Tabela \ref{tab:malhas-independência}. Os perfis de velocidade obtidos em cada uma das malhas estão representados na Figura \ref{figura-indepêndencia_de_malha-A} juntamente com a referência, obtida através da solução analítica do problema. O erro de cada uma das curvas em relação à referência está mostrado Figura \ref{figura-indepêndencia_de_malha-B}.
+\begin{
 

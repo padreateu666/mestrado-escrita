@@ -1,0 +1,7 @@
+\section{Fronteira Imersa}
+
+Dentre os métodos existentes para a representação de geometrias complexas em escoamentos, um dos mais utilizados em malhas estruturadas cartesianas é a chamada fronteira imersa ou \textit{immersed boundary}. Essa família de métodos, que se popularizou com o trabalho seminal de \citet{Peskin1972}, consegue de forma versátil viabilizar diversos tipos de escoamento sem a complexidade da malha estruturada ou ajustada ao corpo. uma abordagem detalhada desses métodos pode ser encontrada em \citet{Peskin2002} e mais recentemente em \citep{Verzicco2023}.
+
+A família de métodos de fronteira imersa se baseiam na representação da geometria por uma malha lagrangiana, auxiliar, que sobrepõe a malha euleriana, na qual as equações de balanço são resolvidas. O que os diferencia é a forma na qual a condição de contorno presente na fronteira da geometria complexa com o fluido é transmitido às células eulerianas. No presente trabalho o método de múltipla forçagem direta - em inglês multiple direct forcing (MDF) - é utilizado, tal método aplica uma forçagem às células próximas à fronteira imersa utilizando um estêncil pré-definido para que o campo euleriano sinta a condição de contorno do mesmo.
+
+O MDF foi primeiro apresentado no artigo de \citet{Wang2008}. Tal artigo apresentou uma evolução na caracterização da força que é imposta em relação aos anteriores. De forma geral uma força $f_{ib}$ é imposta às células pertencentes aos 
